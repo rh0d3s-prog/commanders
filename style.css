@@ -205,6 +205,50 @@ h1, h2, h3, .head { font-family: var(--head); text-transform: uppercase; letter-
 .boss-grid .tile { min-height: 70px; }
 .boss-grid.small .tile { min-height: 54px; font-size: 12px; }
 .gone { visibility: hidden; }
+.bossbox { position: relative; overflow: hidden; display: flex; gap: 12px; align-items: center; padding: 12px; margin-bottom: 12px; border-radius: 16px;
+  background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--c) 28%, transparent), transparent 55%), linear-gradient(180deg, #1c0d13, #11131b);
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
+.bossav { flex: none; width: 74px; height: 74px; display: grid; place-items: center; font-size: 42px;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); background: color-mix(in srgb, var(--c) 30%, #0b0d12); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.bossbox.hit .bossav { animation: bosshit .35s; }
+@keyframes bosshit { 0% { filter: brightness(3); transform: scale(.9) translateX(-6px); } 50% { transform: translateX(6px); } }
+.bossbox.enraged { animation: rage 1.1s infinite; }
+.bossbox.enraged .bossav { background: color-mix(in srgb, #ff3b55 45%, #0b0d12); }
+@keyframes rage { 50% { box-shadow: inset 0 0 30px rgba(255,59,85,.45), 0 0 20px rgba(255,59,85,.35); } }
+.bossbox.dead .bossav { animation: die 1s forwards; }
+@keyframes die { to { transform: scale(1.4) rotate(12deg); opacity: 0; filter: brightness(4) blur(4px); } }
+.bossinfo { flex: 1; min-width: 0; }
+.bname { font-family: var(--head); font-weight: 900; font-size: 16px; letter-spacing: .05em; text-transform: uppercase; color: var(--c); }
+.hpbar { position: relative; height: 16px; margin: 6px 0; border-radius: 8px; background: #07080c; border: 1px solid var(--line); overflow: hidden; }
+.hpbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
+.hpbar .lag { background: rgba(255,255,255,.55); transition: width .6s .35s; }
+.hpbar .cur { background: linear-gradient(90deg, #ff3b55, #ff8a3d); transition: width .25s; }
+.hpbar span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--head); font-size: 10px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.phases { display: flex; gap: 4px; }
+.phases span { flex: 1; padding: 3px 2px; border-radius: 6px; background: #0b0d12; color: var(--dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--head); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; }
+.phases span.on { background: color-mix(in srgb, var(--c) 35%, #0b0d12); color: var(--text); }
+.phases span.done { color: var(--green); }
+.dmg { position: absolute; right: 14px; top: 6px; pointer-events: none; font-family: var(--head); font-weight: 900; font-size: 24px; color: #fff; text-shadow: 0 0 12px #ff3b55; animation: dmgup .85s forwards; }
+.dmg.crit { color: var(--gold); font-size: 28px; text-shadow: 0 0 14px rgba(245,182,66,.9); }
+@keyframes dmgup { from { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: scale(1.2); } to { opacity: 0; transform: translateY(-28px); } }
+.charge { height: 9px; margin-bottom: 12px; border-radius: 5px; background: #0b0d12; border: 1px solid var(--line); overflow: hidden; }
+.charge i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb347, #ff3b55); transition: width .1s linear; }
+.charge.danger i { animation: pulse .35s infinite; }
+.ctext { display: flex; justify-content: space-between; margin-bottom: 4px; font-family: var(--head); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ctext .ct { color: #ff8a3d; }
+.redflash { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: rgba(255,40,60,.3); animation: fadeout .45s forwards; }
+@keyframes fadeout { to { opacity: 0; } }
+.quake { animation: shake .35s; }
+.boss-intro, .phase-banner { text-align: center; animation: pop .3s; }
+.boss-intro .help-step { text-align: left; }
+.boss-intro .pn, .phase-banner .pn { font-family: var(--head); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--red); }
+.boss-intro .taunt { font-style: italic; font-size: 16px; color: #e3d7c8; margin: 8px 0 14px; }
+.phase-banner { padding: 26px 8px; }
+.phase-banner h2 { font-size: 28px; margin: 6px 0 8px; }
+.phase-banner p { color: #c3c9d6; line-height: 1.45; }
+.heal { margin-top: 10px; color: var(--green); font-weight: 800; }
 
 /* ---------- results ---------- */
 .results { text-align: center; padding-top: 16px; }
@@ -297,3 +341,13 @@ h1, h2, h3, .head { font-family: var(--head); text-transform: uppercase; letter-
 .tt-btns .btn { width: auto; padding: 11px 16px; font-size: 14px; }
 .tt-skip { margin-right: auto; }
 .tt-skip { color: var(--dim); font-size: 13px; text-decoration: underline; padding: 8px 4px; }
+
+/* ===== president films ===== */
+.filmbtn { width: 100%; margin: 12px 0 2px; }
+.rhero { position: relative; }
+.filmtag { position: absolute; top: 2px; right: 4px; font-size: 13px; filter: drop-shadow(0 1px 2px #000); }
+.filmview { display: flex; align-items: center; justify-content: center; padding: 10px; z-index: 60; }
+.filmbox { width: min(100%, calc((100dvh - 80px) * 9 / 16)); max-width: 480px; animation: pop .25s; }
+.filmtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; font-family: var(--head); color: var(--c); font-size: 14px; }
+.filmtop .close { position: static; font-size: 22px; color: var(--dim); width: 36px; height: 36px; }
+.filmbox video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--c); }

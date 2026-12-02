@@ -20,7 +20,7 @@ const ult = h => h.abilities[h.abilities.length - 1];
 /* ================= save state ================= */
 const SAVE = "commanders.v1";
 const fresh = () => ({ xp: 0, mastery: {}, cleared: [], best: {}, done: {}, helpSeen: {}, sfx: true, bestStreak: 0,
-  tourHome: false, tourAct: false, gauntlet: false, unlockAll: false, flashSeen: {} });
+  tourHome: false, tourAct: false, gauntlet: false, unlockAll: false, flashSeen: {}, watched: {} });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE)) || {}); } catch { S = fresh(); }
 const save = () => localStorage.setItem(SAVE, JSON.stringify(S));
@@ -36,7 +36,7 @@ const STEPS = [
   { k: "flash", icon: "🃏", name: "Training", what: "Flashcards", desc: "Flip cards to learn each president’s dates and big moves." },
   { k: "match", icon: "⚡", name: "Lane Clear", what: "Matching game", desc: "Match presidents to dates, abilities and numbers. Beat the clock." },
   { k: "quiz", icon: "🎯", name: "Skirmish", what: "10-question quiz", desc: "Correct answers in a row build a combo for bonus XP." },
-  { k: "boss", icon: "💀", name: "Boss: Line-Up", what: "Put them in order", desc: "Tap all 5 in presidential order. 3 lives. Win to unlock the next Act." },
+  { k: "boss", icon: "💀", name: "Boss Battle", what: "3-phase boss fight", desc: "Break its shield, survive the barrage, finish it off. Win to unlock the next Act." },
 ];
 function nextStep() {
   for (const a of ACTS) {
@@ -155,9 +155,53 @@ function overlay(html, cls = "") {
 }
 function showHero(n) {
   const h = H[n];
-  const o = overlay(`<button class="close" aria-label="Close">✕</button>${heroHeader(h)}${heroStats(h)}${heroAbilities(h)}${masteryRow(h)}
+  const o = overlay(`<button class="close" aria-label="Close">✕</button>${heroHeader(h)}${filmButton(n)}${heroStats(h)}${heroAbilities(h)}${masteryRow(h)}
     <button class="btn" style="margin-top:14px" data-close>✕ Close card</button>`);
   $(".herocard", o).style.setProperty("--c", col(h));
+  bindFilmButtons(o);
+}
+
+/* ================= films ================= */
+// films/manifest.json lists one short film per president (made separately). Missing manifest = no film buttons.
+const FILMS = {};
+const FILM_XP = 15;
+const filmFor = n => FILMS[n];
+fetch("films/manifest.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(m => {
+  const list = Array.isArray(m) ? m : (m && (m.films || m.items)) || [];
+  for (const f of list) {
+    const n = +(f.number ?? f.n); if (!H[n] || f.demo) continue;   // demo renders never show in the game
+    const dir = f.dir || `films/${String(n).padStart(2, "0")}-${f.slug}`;
+    const at = (v, d) => (v ? (/^(https?:|films\/)/.test(v) ? v : `${dir}/${v.replace(/^.*\//, "")}`) : `${dir}/${d}`);
+    FILMS[n] = { video: at(f.video || f.film, "film.mp4"), poster: at(f.poster, "poster.jpg"),
+      captions: f.captions === null ? null : at(f.captions, "captions.vtt"), duration: f.duration };
+  }
+  if (Object.keys(FILMS).length && /^#\/?codex/.test(location.hash)) renderCodex();
+}).catch(() => {});
+function filmButton(n) {
+  if (!filmFor(n)) return "";
+  const seen = S.watched[n];
+  return `<button class="btn primary filmbtn" data-film="${n}">🎬 Watch the film${seen ? " · seen ✅" : ` · +${FILM_XP} XP`}</button>`;
+}
+function bindFilmButtons(root) { $$("[data-film]", root).forEach(b => b.onclick = e => { e.stopPropagation(); SFX.tap(); playFilm(+b.dataset.film); }); }
+function playFilm(n) {
+  const f = filmFor(n), h = H[n]; if (!f) return;
+  const o = document.createElement("div"); o.className = "overlay filmview";
+  o.innerHTML = `<div class="filmbox" style="--c:${col(h)}">
+      <div class="filmtop"><span>#${h.n} · ${label(h)}</span><button class="close" aria-label="Close film">✕</button></div>
+      <video controls playsinline preload="metadata" poster="${f.poster}">
+        <source src="${f.video}" type="video/mp4">
+        ${f.captions ? `<track kind="captions" src="${f.captions}" srclang="en" label="English">` : ""}
+      </video></div>`;
+  const v = $("video", o);
+  const close = () => { v.pause(); o.remove(); };
+  o.onclick = e => { if (e.target === o || e.target.closest(".close")) close(); };
+  v.onended = () => {
+    if (!S.watched[n]) { S.watched[n] = true; const up = addXP(FILM_XP); toast(up ? `${up[2]} ${up[1]}!` : `🎬 +${FILM_XP} XP`); floater(`+${FILM_XP}`); }
+    $$(`[data-film="${n}"]`).forEach(b => b.textContent = "🎬 Watch the film · seen ✅");
+  };
+  v.onerror = () => toast("🎬 This film couldn’t load");
+  document.body.appendChild(o);
+  v.play().catch(() => {});
 }
 const closeOverlays = () => $$(".overlay").forEach(o => o.remove());
 
@@ -181,12 +225,15 @@ const MODE_HELP = {
   ranked: { icon: "🏆", title: "Ranked Match", steps: [
     ["🎯", "15 quiz questions mixed from <b>every Act you’ve unlocked</b>."],
     ["📈", "This is the best way to review everything at once. Try to beat your best score."]] },
-  boss: { icon: "💀", title: "Boss · Line-Up", steps: [
-    ["🔢", "Tap the presidents <b>in the order they served</b>, first to last."],
-    ["❤️", "A wrong tap costs a life. You have <b>3 lives</b>."],
-    ["🔓", "Win to <b>unlock the next Act</b>. If you lose, you’ll see the right order so you can study it."]] },
-  gauntlet: { icon: "👑", title: "Final Boss · The Gauntlet", steps: [
-    ["🔢", "Tap <b>all 25 presidents</b> in order, from #1 Washington to #25 McKinley."],
+  boss: { icon: "💀", title: "Boss Battle", steps: [
+    ["🛡️", "<b>Phase 1, Shield Break:</b> tap the presidents in the order they served."],
+    ["⚡", "<b>Phase 2, Ability Barrage:</b> name who did each thing before the boss’s attack bar fills. Answer fast for a <b>CRIT</b>."],
+    ["🔥", "<b>Phase 3, Final Stand:</b> dates, numbers and turn order until the boss’s HP hits zero."],
+    ["❤️", "Mistakes and slow answers cost a life. You have <b>3 lives</b>, and clearing a phase heals 1."],
+    ["🔓", "Win to <b>unlock the next Act</b>. If you lose, you’ll see what to study."]] },
+  gauntlet: { icon: "👑", title: "Final Boss · The Chronarch", steps: [
+    ["🛡️", "Phase 1: tap <b>all 25 presidents</b> in order, from #1 Washington to #25 McKinley."],
+    ["⚡", "Phases 2 and 3: clues, dates and numbers from all 25, against the clock."],
     ["❤️", "You have <b>5 lives</b>. Grover Cleveland appears twice: his 1st term (#22) and his 2nd term (#24)."]] },
 };
 function showModeHelp(k, onClose) {
@@ -271,7 +318,7 @@ function renderHome() {
   const pct = nx ? ((S.xp - r[0]) / (nx[0] - r[0])) * 100 : 100;
   const ns = nextStep();
   let cont;
-  if (ns.gauntlet) cont = { icon: "👑", t: "Final Boss: The Gauntlet", d: "Line up all 25 presidents in order", to: "gauntlet" };
+  if (ns.gauntlet) cont = { icon: "👑", t: "Final Boss: The Chronarch", d: "A 3-phase fight across all 25 presidents", to: "gauntlet" };
   else if (ns.ranked) cont = { icon: "🏆", t: "Ranked Match", d: "Everything cleared! Keep your skills sharp with a mixed review.", to: "ranked" };
   else cont = { icon: ns.step.icon, t: `Act ${ROMAN[ns.act.id - 1]} · ${ns.step.name}`, d: `${ns.step.what}: ${ns.act.name} (#${ns.act.heroes[0]}–#${ns.act.heroes[4]})`, to: `${ns.step.k}/${ns.act.id}` };
   app.innerHTML = `
@@ -294,7 +341,7 @@ function renderHome() {
     }).join("")}
     <div class="section-label">🏆 Endgame</div>
     <button class="bigbtn" data-go="ranked"><span class="ico">🎯</span><div><div class="t">Ranked Match</div><div class="d">15 mixed questions from every unlocked Act${S.best.ranked != null ? ` · Best ${S.best.ranked}/15` : ""}</div></div><span class="chev">›</span></button>
-    <button class="bigbtn ${allCleared() || S.unlockAll ? "" : "locked"}" data-gauntlet><span class="ico">${allCleared() || S.unlockAll ? "👑" : "🔒"}</span><div><div class="t">Final Boss: The Gauntlet</div><div class="d">${allCleared() || S.unlockAll ? "Line up all 25 presidents in order" : "Clear all 5 Acts to unlock"}${S.gauntlet ? " · ✅ Beaten" : ""}</div></div><span class="chev">›</span></button>
+    <button class="bigbtn ${allCleared() || S.unlockAll ? "" : "locked"}" data-gauntlet><span class="ico">${allCleared() || S.unlockAll ? "👑" : "🔒"}</span><div><div class="t">Final Boss: The Chronarch</div><div class="d">${allCleared() || S.unlockAll ? "A 3-phase fight across all 25 presidents" : "Clear all 5 Acts to unlock"}${S.gauntlet ? " · ✅ Beaten" : ""}</div></div><span class="chev">›</span></button>
     ${navbar("")}`;
   bindCommon();
   $$("[data-act]").forEach(b => b.onclick = () => {
@@ -453,8 +500,8 @@ function others(h, pool, k, near = 4) {
   return out;
 }
 const QTYPES = [["fact2hero", 3], ["hero2fact", 2], ["dates", 2], ["number", 1.5], ["next", 1]];
-function makeQ(h, pool) {
-  let t = weighted(QTYPES.map(q => q[0]), QTYPES.map(q => q[1]));
+function makeQ(h, pool, force) {
+  let t = force || weighted(QTYPES.map(q => q[0]), QTYPES.map(q => q[1]));
   if (t === "next" && h.n === 25) t = "fact2hero";
   const C = (lbl, ok) => ({ lbl, ok });
   if (t === "fact2hero") {
@@ -575,40 +622,211 @@ function startQuiz(id) {
   firstHelp(ranked ? "ranked" : "quiz");
 }
 
-/* ================= boss: line-up ================= */
+/* ================= boss battle ================= */
+const BOSSES = {
+  1: { name: "The Redcoat Colossus", icon: "🗿", taunt: "The old empire wants its colonies back. Can your Founders hold the line?" },
+  2: { name: "The Panic Wraith", icon: "👻", taunt: "Banks are crashing and the nation is shaking. Prove you know who steered it!" },
+  3: { name: "The Rift Hydra", icon: "🐉", taunt: "Every head pulls the Union a different way. Can you keep it together?" },
+  4: { name: "The Iron Juggernaut", icon: "🚂", taunt: "War and wreckage everywhere. Rebuild the nation, Commander!" },
+  5: { name: "The Gilded Tycoon", icon: "🎩", taunt: "Money buys everything… except what you know." },
+  all: { name: "The Chronarch", icon: "⏳", taunt: "I am Time itself. Name all 25 commanders, in order, or be forgotten!" },
+};
+const PHASES = [
+  { icon: "🛡️", short: "Shield", name: "Shield Break", desc: "Tap the presidents <b>in the order they served</b>. Every right tap cracks the boss’s shield." },
+  { icon: "⚡", short: "Barrage", name: "Ability Barrage", desc: "The boss fires clues. Name <b>who did it</b> before its attack charges. Answer fast for a <b>CRIT</b>!" },
+  { icon: "🔥", short: "Final", name: "Final Stand", desc: "The boss is <b>enraged</b>! Dates, numbers and turn order. Finish it off!" },
+];
+Object.assign(SFX, {
+  hit: () => tone([160, 80], 0.05, "square", 0.06),
+  crit: () => tone([880, 1320, 1760, 2200], 0.045, "square", 0.05),
+  roar: () => tone([140, 110, 85, 60], 0.13, "sawtooth", 0.06),
+  phase: () => tone([330, 440, 660, 880], 0.07, "triangle", 0.06),
+});
+
 function startBoss(id) {
   const gauntlet = id === "all";
+  const B = BOSSES[gauntlet ? "all" : id];
   const ns = gauntlet ? HEROES.map(h => h.n) : ACTS[id - 1].heroes;
-  const tiles = shuffle(ns);
-  let idx = 0, lives = gauntlet ? 5 : 3;
-  const maxLives = lives;
+  const pool = ns.map(n => H[n]);
+  const color = gauntlet ? "#ff5d6c" : ACTS[id - 1].color;
+  const maxLives = gauntlet ? 5 : 3;
   const back = gauntlet ? "" : "act/" + id;
-  const hearts = () => "❤️".repeat(lives) + "🖤".repeat(maxLives - lives);
+  let lives = maxLives, hp = 100, crits = 0, over = false;
+  const misses = [];
+  const hearts = () => "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(maxLives - Math.max(0, lives));
+  const stage = () => $("#stage");
 
-  function draw() {
-    app.innerHTML = `${topbar(gauntlet ? "👑 Final Boss" : "💀 Boss · Line-Up", back, { help: gauntlet ? "gauntlet" : "boss" })}
-      <div class="hud"><span class="boss-hp">${hearts()}</span><span class="chip">✅ ${idx}/${ns.length} placed</span></div>
-      <div class="instr">🔢 Tap the presidents <b>in the order they served</b>. Who’s <b>#${ns[idx]}</b>?</div>
-      <div class="lineup">${ns.slice(0, idx).map(n => `<span class="slot">#${n} ${H[n].short}</span>`).join("") || `<span style="color:var(--dim);font-size:13px;padding:6px">Your line-up builds here…</span>`}</div>
-      <div class="boss-grid ${gauntlet ? "small" : ""}">${tiles.map(n => `<button class="tile hero ${ns.indexOf(n) < idx ? "gone" : ""}" style="--c:${col(H[n])}" data-n="${n}">${H[n].short}</button>`).join("")}</div>`;
-    bindCommon();
-    $$(".boss-grid .tile").forEach(b => b.onclick = () => tap(b));
+  /* ---- frame: boss panel stays on screen for the whole fight ---- */
+  app.innerHTML = `${topbar(gauntlet ? "👑 Final Boss" : `💀 Boss · Act ${ROMAN[id - 1]}`, back, { help: gauntlet ? "gauntlet" : "boss", right: `<span class="chip boss-lives">${hearts()}</span>` })}
+    <div class="bossbox" style="--c:${color}">
+      <div class="bossav">${B.icon}</div>
+      <div class="bossinfo">
+        <div class="bname">${B.name}</div>
+        <div class="hpbar"><i class="lag"></i><i class="cur"></i><span>100 / 100 HP</span></div>
+        <div class="phases">${PHASES.map((p, i) => `<span data-ph="${i}">${p.icon} ${p.short}</span>`).join("")}</div>
+      </div>
+    </div>
+    <div id="stage"></div>`;
+  bindCommon();
+
+  function setPhase(i) {
+    $$(".phases span").forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("done", j < i); });
+    $(".bossbox").classList.toggle("enraged", i === 2);
   }
-  function tap(b) {
-    const n = +b.dataset.n;
-    if (n === ns[idx]) {
-      idx++; SFX.good(); addM(n, 5, 80);
-      if (idx === ns.length) { $$(".boss-grid .tile").forEach(t => t.disabled = true); return later(win, 300); }
-      draw();
-    } else {
-      lives--; SFX.bad(); floater("-1 ❤️", true);
-      b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 400);
-      $(".boss-hp").innerHTML = hearts();
-      if (lives <= 0) { $$(".boss-grid .tile").forEach(t => t.disabled = true); return later(lose, 450); }
+  function setHP() {
+    const shown = Math.ceil(hp);
+    $(".hpbar .cur").style.width = hp + "%";
+    $(".hpbar .lag").style.width = hp + "%";
+    $(".hpbar span").textContent = `${shown} / 100 HP`;
+  }
+  function hitBoss(d, crit) {
+    hp = Math.max(0, hp - d); setHP();
+    const box = $(".bossbox");
+    box.classList.remove("hit"); void box.offsetWidth; box.classList.add("hit");
+    const n = document.createElement("b"); n.className = "dmg" + (crit ? " crit" : ""); n.textContent = `-${Math.round(d)}${crit ? " CRIT!" : ""}`;
+    box.appendChild(n); setTimeout(() => n.remove(), 850);
+    crit ? SFX.crit() : SFX.hit();
+  }
+  function hurt(msg = "-1 ❤️") {
+    lives--; SFX.bad(); floater(msg, true);
+    $(".boss-lives").textContent = hearts();
+    const f = document.createElement("div"); f.className = "redflash"; document.body.appendChild(f); setTimeout(() => f.remove(), 450);
+    app.classList.remove("quake"); void app.offsetWidth; app.classList.add("quake");
+    if (lives <= 0) { over = true; later(lose, 1100); return true; }
+    return false;
+  }
+
+  /* ---- intro ---- */
+  function intro() {
+    setPhase(-1); setHP();
+    stage().innerHTML = `<div class="boss-intro">
+      <div class="pn">⚠️ Boss encounter</div>
+      <p class="taunt">“${B.taunt}”</p>
+      ${PHASES.map((p, i) => `<div class="help-step"><span>${p.icon}</span><div><b>Phase ${i + 1}: ${p.name}.</b> ${p.desc}</div></div>`).join("")}
+      <div class="help-step"><span>❤️</span><div>Mistakes and slow answers cost a life. You have <b>${maxLives}</b>. Clearing a phase heals 1.</div></div>
+      <button class="btn primary continue" data-fight>⚔️ Fight!</button></div>`;
+    $("[data-fight]").onclick = () => { SFX.roar(); phaseBanner(0, lineup); };
+  }
+
+  /* ---- phase banner between phases (heals 1 life) ---- */
+  function phaseBanner(i, then) {
+    setPhase(i); SFX.phase();
+    let heal = "";
+    if (i > 0 && lives < maxLives) { lives++; $(".boss-lives").textContent = hearts(); heal = `<div class="heal">🧪 Phase cleared: +1 ❤️</div>`; }
+    stage().innerHTML = `<div class="phase-banner"><div class="pn">Phase ${i + 1} of 3</div><h2>${PHASES[i].icon} ${PHASES[i].name}</h2><p>${PHASES[i].desc}</p>${heal}
+      <button class="btn primary" style="margin-top:16px" data-go-phase>▶ Go!</button></div>`;
+    $("[data-go-phase]").onclick = () => { SFX.tap(); then(); };
+  }
+
+  /* ---- phase 1: line-up ---- */
+  function lineup() {
+    const tiles = shuffle(ns); let idx = 0;
+    const per = 30 / ns.length;
+    function draw() {
+      stage().innerHTML = `<div class="instr">🔢 Who was president <b>#${ns[idx]}</b>? Tap them in order.</div>
+        <div class="lineup">${ns.slice(0, idx).map(n => `<span class="slot">#${n} ${H[n].short}</span>`).join("") || `<span style="color:var(--dim);font-size:13px;padding:6px">Your line-up builds here…</span>`}</div>
+        <div class="boss-grid ${gauntlet ? "small" : ""}">${tiles.map(n => `<button class="tile hero ${ns.indexOf(n) < idx ? "gone" : ""}" style="--c:${col(H[n])}" data-n="${n}">${H[n].short}</button>`).join("")}</div>`;
+      $$(".boss-grid .tile").forEach(b => b.onclick = () => tap(b));
+    }
+    function tap(b) {
+      if (over) return;
+      const n = +b.dataset.n;
+      if (n === ns[idx]) {
+        idx++; addM(n, 5, 80); hitBoss(per, false);
+        if (idx === ns.length) { $$(".boss-grid .tile").forEach(t => t.disabled = true); return later(() => phaseBanner(1, barrage), 600); }
+        draw();
+      } else {
+        b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 400);
+        if (hurt()) $$(".boss-grid .tile").forEach(t => t.disabled = true);
+      }
+    }
+    draw();
+  }
+
+  /* ---- timed question round (phases 2 and 3) ---- */
+  function round(q, { tag, limit, dmg, floor = 0 }, next) {
+    let elapsed = 0, done = false;
+    stage().innerHTML = `<div class="ctext"><span>${tag}</span><span class="ct">💥 Boss charging…</span></div>
+      <div class="charge"><i></i></div>
+      <div class="qcard" style="--accent:${col(q.h)}"><div class="kind">${q.kind}</div><div class="q">${q.q}</div>${q.clue ? `<div class="clue">${q.clue}</div>` : ""}</div>
+      <div class="choices">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${c.lbl}</span></button>`).join("")}</div>
+      <div id="after"></div>`;
+    const bar = $(".charge i"), wrap = $(".charge");
+    const t = setInterval(() => {
+      if (done || $(".overlay")) return;
+      elapsed += 100;
+      bar.style.width = Math.min(100, (elapsed / limit) * 100) + "%";
+      if (elapsed >= limit * 0.7) wrap.classList.add("danger");
+      if (elapsed >= limit) resolve(-1);
+    }, 100);
+    timers.push(t);
+    $$(".choice").forEach(b => b.onclick = () => resolve(+b.dataset.k));
+
+    function resolve(k) {
+      if (done || over) return; done = true; clearInterval(t);
+      const btns = $$(".choice");
+      btns.forEach((b, j) => { b.disabled = true; if (q.choices[j].ok) b.classList.add("right"); });
+      const ok = k >= 0 && q.choices[k].ok;
+      if (ok) {
+        const crit = elapsed <= limit * 0.4;
+        if (crit) crits++;
+        addM(q.h.n, 10);
+        hitBoss(Math.min(crit ? dmg * 1.5 : dmg, Math.max(0, hp - floor)), crit);
+        save();
+        $(".ct").textContent = crit ? "⚡ CRITICAL HIT!" : "✅ Hit!";
+        later(next, 950);
+      } else {
+        if (k >= 0) btns[k].classList.add("wrong");
+        addM(q.h.n, -10); save(); misses.push(q);
+        const dead = hurt(k < 0 ? "⏰ TOO SLOW" : "-1 ❤️");
+        $(".ct").textContent = "💥 The boss hits you!";
+        $("#after").innerHTML = `<div class="explain">${k < 0 ? "⏰ <b>Too slow!</b> " : "❌ <b>Not quite.</b> "}${q.explain}</div>
+          ${dead ? "" : `<button class="btn primary" style="margin-top:12px" data-next>Keep fighting ›</button>`}`;
+        if (!dead) { $("[data-next]").onclick = () => { SFX.tap(); next(); }; $("[data-next]").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      }
     }
   }
+
+  /* ---- phase 2: ability barrage ---- */
+  function barrage() {
+    const list = gauntlet ? shuffle(pool).slice(0, 8) : shuffle(pool);
+    const per = 35 / list.length;
+    let i = 0;
+    const step = () => {
+      if (over) return;
+      if (i >= list.length) return phaseBanner(2, finalStand);
+      const q = makeQ(list[i], pool, "fact2hero");
+      const dmg = Math.max(1, (hp - 35) / (list.length - i)); // spread what's left so every hit lands
+      i++;
+      round(q, { tag: `⚡ Barrage ${i}/${list.length}`, limit: 15000, dmg, floor: 35 }, step);
+    };
+    step();
+  }
+
+  /* ---- phase 3: final stand (until the boss falls) ---- */
+  function finalStand() {
+    const used = new Set(); let n = 0;
+    const step = () => {
+      if (over) return;
+      if (hp <= 0) { over = true; SFX.roar(); $(".bossbox").classList.add("dead"); return later(win, 1100); }
+      let q, guard = 0;
+      do {
+        const h = weighted(pool, pool.map(heroWeight));
+        q = Math.random() < 0.35 ? tookOffice(h) : makeQ(h, pool, pick(["dates", "number", "next"]));
+      } while (used.has(q.key) && guard++ < 40);
+      used.add(q.key); n++;
+      round(q, { tag: `🔥 Final Stand · strike ${n}`, limit: 12000, dmg: 9 }, step);
+    };
+    step();
+  }
+  function tookOffice(h) {
+    return { key: "took" + h.n, h, kind: "📅 Inauguration day", q: `Who took office on <b>${fmtDate(h.start)}</b>?`,
+      choices: shuffle([{ lbl: label(h), ok: 1 }, ...others(h, pool, 3).map(x => ({ lbl: label(x) }))]),
+      explain: `<div class="h">#${h.n} · ${label(h)}</div>Took office ${fmtDate(h.start)} and served until ${fmtDate(h.end)}.` };
+  }
+
   function win() {
-    let xp, lines = [`❤️ Lives left: ${lives}/${maxLives}`];
+    let xp, lines = [`🏆 ${B.name} defeated!`, `❤️ Lives left: ${lives}/${maxLives}`, crits ? `⚡ Critical hits: ${crits}` : ""];
     if (gauntlet) { xp = S.gauntlet ? 100 : 300; if (!S.gauntlet) lines.push("👑 You beat the Final Boss! All 25 presidents in order!"); S.gauntlet = true; }
     else {
       const first = !S.cleared.includes(id);
@@ -616,18 +834,17 @@ function startBoss(id) {
       if (first) { S.cleared.push(id); lines.push(id < 5 ? `🔓 Act ${ROMAN[id]} unlocked!` : "🔓 The Final Boss is unlocked!"); }
       markDone("boss", id);
     }
-    xp += lives * 10;
+    xp += lives * 10 + crits * 5;
     const up = addXP(xp);
-    results({ title: "Boss Defeated!", grade: lives === maxLives ? "S" : lives >= maxLives - 1 ? "A" : "B", lines, xp, rankUp: up,
+    results({ title: "Boss Defeated!", grade: lives === maxLives ? "S" : lives >= maxLives - 1 ? "A" : "B", lines, xp, rankUp: up, misses,
       order: ns, again: () => startBoss(id), back, id, mode: gauntlet ? "gauntlet" : "boss", won: true });
   }
   function lose() {
     SFX.lose();
-    results({ title: "Defeated…", grade: "✕", lines: ["📖 Study the correct order below, then try again!"], xp: 0, order: ns,
+    results({ title: "Defeated…", grade: "✕", lines: [`${B.icon} ${B.name} had ${Math.ceil(hp)} HP left.`, "📖 Study the order and your misses below, then try again!"], xp: 0, order: ns, misses,
       again: () => startBoss(id), againLabel: "🔁 Retry boss", back, id, mode: "bossLost" });
   }
-  draw();
-  firstHelp(gauntlet ? "gauntlet" : "boss");
+  intro();
 }
 
 /* ================= results ================= */
@@ -668,7 +885,7 @@ function renderCodex() {
     <p class="instr">Every president card. Tap one to read it. Locked Acts open when you beat the Act before them.</p>
     ${ACTS.map(a => `<div class="section-label">Act ${ROMAN[a.id - 1]} · ${a.name} · ${a.sub}</div>
       <div class="roster" style="--c:${a.color}">${a.heroes.map(n => unlocked(a.id)
-        ? `<button class="rhero" data-hero="${n}">${hex(H[n])}<div class="nm">${H[n].short}</div>${pipsHtml(n)}</button>`
+        ? `<button class="rhero" data-hero="${n}">${filmFor(n) ? `<span class="filmtag" title="Has a film">🎬</span>` : ""}${hex(H[n])}<div class="nm">${H[n].short}</div>${pipsHtml(n)}</button>`
         : `<div class="rhero" style="opacity:.35"><div class="hex" style="--c:#555">🔒<small>#${n}</small></div><div class="nm">Locked</div></div>`).join("")}</div>`).join("")}
     ${navbar("codex")}`;
   bindCommon();

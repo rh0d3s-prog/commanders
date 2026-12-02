@@ -1,0 +1,483 @@
+{
+  "series": "The first 25 presidents",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "films": [
+    {
+      "number": 1,
+      "slug": "washington",
+      "id": "01-washington",
+      "name": "George Washington",
+      "years": "1789–1797",
+      "demo": false,
+      "title": "George Washington",
+      "duration": 55,
+      "film": "01-washington/film.mp4",
+      "poster": "01-washington/poster.jpg",
+      "thumb": "01-washington/thumb.jpg",
+      "captions": "01-washington/captions.vtt",
+      "events": [
+        "Unanimous election and first inauguration",
+        "Whiskey Rebellion",
+        "Farewell Address"
+      ]
+    },
+    {
+      "number": 2,
+      "slug": "adams",
+      "id": "02-adams",
+      "name": "John Adams",
+      "years": "1797–1801",
+      "demo": false,
+      "title": "John Adams",
+      "duration": 49.33,
+      "film": "02-adams/film.mp4",
+      "poster": "02-adams/poster.jpg",
+      "thumb": "02-adams/thumb.jpg",
+      "captions": "02-adams/captions.vtt",
+      "events": [
+        "Quasi-War with France and the new Navy Department",
+        "Alien and Sedition Acts",
+        "Convention of 1800 (peace with France)"
+      ]
+    },
+    {
+      "number": 3,
+      "slug": "jefferson",
+      "id": "03-jefferson",
+      "name": "Thomas Jefferson",
+      "years": "1801–1809",
+      "demo": false,
+      "title": "Thomas Jefferson",
+      "duration": 53.13,
+      "film": "03-jefferson/film.mp4",
+      "poster": "03-jefferson/poster.jpg",
+      "thumb": "03-jefferson/thumb.jpg",
+      "captions": "03-jefferson/captions.vtt",
+      "events": [
+        "Louisiana Purchase",
+        "Lewis and Clark Expedition",
+        "Law banning the import of enslaved people"
+      ]
+    },
+    {
+      "number": 4,
+      "slug": "madison",
+      "id": "04-madison",
+      "name": "James Madison",
+      "years": "1809–1817",
+      "demo": false,
+      "title": "James Madison",
+      "duration": 46.73,
+      "film": "04-madison/film.mp4",
+      "poster": "04-madison/poster.jpg",
+      "thumb": "04-madison/thumb.jpg",
+      "captions": "04-madison/captions.vtt",
+      "events": [
+        "War of 1812 declared",
+        "Burning of Washington",
+        "Treaty of Ghent"
+      ]
+    },
+    {
+      "number": 5,
+      "slug": "monroe",
+      "id": "05-monroe",
+      "name": "James Monroe",
+      "years": "1817–1825",
+      "demo": false,
+      "title": "James Monroe",
+      "duration": 47.2,
+      "film": "05-monroe/film.mp4",
+      "poster": "05-monroe/poster.jpg",
+      "thumb": "05-monroe/thumb.jpg",
+      "captions": "05-monroe/captions.vtt",
+      "events": [
+        "Adams-Onís Treaty (Florida)",
+        "Missouri Compromise",
+        "Monroe Doctrine"
+      ]
+    },
+    {
+      "number": 6,
+      "slug": "jq-adams",
+      "id": "06-jq-adams",
+      "name": "John Quincy Adams",
+      "years": "1825–1829",
+      "demo": false,
+      "title": "John Quincy Adams",
+      "duration": 54.8,
+      "film": "06-jq-adams/film.mp4",
+      "poster": "06-jq-adams/poster.jpg",
+      "thumb": "06-jq-adams/thumb.jpg",
+      "captions": "06-jq-adams/captions.vtt",
+      "events": [
+        "Erie Canal opens",
+        "First annual message: a national plan for roads, canals and science",
+        "Tariff of 1828 ('Tariff of Abominations')"
+      ]
+    },
+    {
+      "number": 7,
+      "slug": "jackson",
+      "id": "07-jackson",
+      "name": "Andrew Jackson",
+      "years": "1829–1837",
+      "demo": false,
+      "title": "Andrew Jackson",
+      "duration": 49.4,
+      "film": "07-jackson/film.mp4",
+      "poster": "07-jackson/poster.jpg",
+      "thumb": "07-jackson/thumb.jpg",
+      "captions": "07-jackson/captions.vtt",
+      "events": [
+        "Indian Removal Act",
+        "Bank veto",
+        "Nullification Proclamation"
+      ]
+    },
+    {
+      "number": 8,
+      "slug": "van-buren",
+      "id": "08-van-buren",
+      "name": "Martin Van Buren",
+      "years": "1837–1841",
+      "demo": false,
+      "title": "Martin Van Buren",
+      "duration": 48,
+      "film": "08-van-buren/film.mp4",
+      "poster": "08-van-buren/poster.jpg",
+      "thumb": "08-van-buren/thumb.jpg",
+      "captions": "08-van-buren/captions.vtt",
+      "events": [
+        "Panic of 1837",
+        "Cherokee removal (Trail of Tears)",
+        "Independent Treasury Act"
+      ]
+    },
+    {
+      "number": 9,
+      "slug": "whharrison",
+      "id": "09-whharrison",
+      "name": "William Henry Harrison",
+      "years": "March 4 – April 4, 1841",
+      "demo": false,
+      "title": "William Henry Harrison",
+      "duration": 49.13,
+      "film": "09-whharrison/film.mp4",
+      "poster": "09-whharrison/poster.jpg",
+      "thumb": "09-whharrison/thumb.jpg",
+      "captions": "09-whharrison/captions.vtt",
+      "events": [
+        "Longest inaugural address",
+        "Calls a special session of Congress",
+        "First president to die in office"
+      ]
+    },
+    {
+      "number": 10,
+      "slug": "tyler",
+      "id": "10-tyler",
+      "name": "John Tyler",
+      "years": "1841–1845",
+      "demo": false,
+      "title": "John Tyler",
+      "duration": 52,
+      "film": "10-tyler/film.mp4",
+      "poster": "10-tyler/poster.jpg",
+      "thumb": "10-tyler/thumb.jpg",
+      "captions": "10-tyler/captions.vtt",
+      "events": [
+        "The Tyler precedent",
+        "Bank vetoes and cabinet resignation",
+        "Annexation of Texas"
+      ]
+    },
+    {
+      "number": 11,
+      "slug": "polk",
+      "id": "11-polk",
+      "name": "James K. Polk",
+      "years": "1845–1849",
+      "demo": false,
+      "title": "James K. Polk",
+      "duration": 54.4,
+      "film": "11-polk/film.mp4",
+      "poster": "11-polk/poster.jpg",
+      "thumb": "11-polk/thumb.jpg",
+      "captions": "11-polk/captions.vtt",
+      "events": [
+        "War with Mexico declared",
+        "Oregon Treaty",
+        "Treaty of Guadalupe Hidalgo (Mexican Cession)"
+      ]
+    },
+    {
+      "number": 12,
+      "slug": "taylor",
+      "id": "12-taylor",
+      "name": "Zachary Taylor",
+      "years": "1849–1850",
+      "demo": false,
+      "title": "Zachary Taylor",
+      "duration": 50.47,
+      "film": "12-taylor/film.mp4",
+      "poster": "12-taylor/poster.jpg",
+      "thumb": "12-taylor/thumb.jpg",
+      "captions": "12-taylor/captions.vtt",
+      "events": [
+        "Backs California as a free state",
+        "Clayton-Bulwer Treaty",
+        "Dies in office"
+      ]
+    },
+    {
+      "number": 13,
+      "slug": "fillmore",
+      "id": "13-fillmore",
+      "name": "Millard Fillmore",
+      "years": "1850–1853",
+      "demo": false,
+      "title": "Millard Fillmore",
+      "duration": 49.33,
+      "film": "13-fillmore/film.mp4",
+      "poster": "13-fillmore/poster.jpg",
+      "thumb": "13-fillmore/thumb.jpg",
+      "captions": "13-fillmore/captions.vtt",
+      "events": [
+        "Compromise of 1850",
+        "Fugitive Slave Act",
+        "Perry expedition to Japan sent"
+      ]
+    },
+    {
+      "number": 14,
+      "slug": "pierce",
+      "id": "14-pierce",
+      "name": "Franklin Pierce",
+      "years": "1853–1857",
+      "demo": false,
+      "title": "Franklin Pierce",
+      "duration": 52.13,
+      "film": "14-pierce/film.mp4",
+      "poster": "14-pierce/poster.jpg",
+      "thumb": "14-pierce/thumb.jpg",
+      "captions": "14-pierce/captions.vtt",
+      "events": [
+        "Gadsden Purchase",
+        "Kansas-Nebraska Act",
+        "Bleeding Kansas"
+      ]
+    },
+    {
+      "number": 15,
+      "slug": "buchanan",
+      "id": "15-buchanan",
+      "name": "James Buchanan",
+      "years": "1857–1861",
+      "demo": false,
+      "title": "James Buchanan",
+      "duration": 51.2,
+      "film": "15-buchanan/film.mp4",
+      "poster": "15-buchanan/poster.jpg",
+      "thumb": "15-buchanan/thumb.jpg",
+      "captions": "15-buchanan/captions.vtt",
+      "events": [
+        "Dred Scott decision",
+        "Panic of 1857",
+        "Secession begins"
+      ]
+    },
+    {
+      "number": 16,
+      "slug": "lincoln",
+      "id": "16-lincoln",
+      "name": "Abraham Lincoln",
+      "years": "1861–1865",
+      "demo": false,
+      "title": "Abraham Lincoln",
+      "duration": 55.87,
+      "film": "16-lincoln/film.mp4",
+      "poster": "16-lincoln/poster.jpg",
+      "thumb": "16-lincoln/thumb.jpg",
+      "captions": "16-lincoln/captions.vtt",
+      "events": [
+        "Emancipation Proclamation",
+        "Gettysburg Address",
+        "Thirteenth Amendment passes Congress"
+      ]
+    },
+    {
+      "number": 17,
+      "slug": "a-johnson",
+      "id": "17-a-johnson",
+      "name": "Andrew Johnson",
+      "years": "1865–1869",
+      "demo": false,
+      "title": "Andrew Johnson",
+      "duration": 53.47,
+      "film": "17-a-johnson/film.mp4",
+      "poster": "17-a-johnson/poster.jpg",
+      "thumb": "17-a-johnson/thumb.jpg",
+      "captions": "17-a-johnson/captions.vtt",
+      "events": [
+        "Civil Rights Act of 1866 passed over his veto",
+        "Alaska Purchase",
+        "Impeachment"
+      ]
+    },
+    {
+      "number": 18,
+      "slug": "grant",
+      "id": "18-grant",
+      "name": "Ulysses S. Grant",
+      "years": "1869–1877",
+      "demo": false,
+      "title": "Ulysses S. Grant",
+      "duration": 50.4,
+      "film": "18-grant/film.mp4",
+      "poster": "18-grant/poster.jpg",
+      "thumb": "18-grant/thumb.jpg",
+      "captions": "18-grant/captions.vtt",
+      "events": [
+        "Fifteenth Amendment ratified",
+        "Ku Klux Klan Act",
+        "Yellowstone National Park"
+      ]
+    },
+    {
+      "number": 19,
+      "slug": "hayes",
+      "id": "19-hayes",
+      "name": "Rutherford B. Hayes",
+      "years": "1877–1881",
+      "demo": false,
+      "title": "Rutherford B. Hayes",
+      "duration": 52.67,
+      "film": "19-hayes/film.mp4",
+      "poster": "19-hayes/poster.jpg",
+      "thumb": "19-hayes/thumb.jpg",
+      "captions": "19-hayes/captions.vtt",
+      "events": [
+        "End of Reconstruction",
+        "Great Railroad Strike",
+        "First White House Easter Egg Roll"
+      ]
+    },
+    {
+      "number": 20,
+      "slug": "garfield",
+      "id": "20-garfield",
+      "name": "James A. Garfield",
+      "years": "1881",
+      "demo": false,
+      "title": "James A. Garfield",
+      "duration": 53.93,
+      "film": "20-garfield/film.mp4",
+      "poster": "20-garfield/poster.jpg",
+      "thumb": "20-garfield/thumb.jpg",
+      "captions": "20-garfield/captions.vtt",
+      "events": [
+        "Patronage fight with Senator Conkling",
+        "Star Route investigation",
+        "Shot, and dies 79 days later"
+      ]
+    },
+    {
+      "number": 21,
+      "slug": "arthur",
+      "id": "21-arthur",
+      "name": "Chester A. Arthur",
+      "years": "1881–1885",
+      "demo": false,
+      "title": "Chester A. Arthur",
+      "duration": 54.8,
+      "film": "21-arthur/film.mp4",
+      "poster": "21-arthur/poster.jpg",
+      "thumb": "21-arthur/thumb.jpg",
+      "captions": "21-arthur/captions.vtt",
+      "events": [
+        "Chinese Exclusion Act",
+        "Pendleton Civil Service Act",
+        "Steel navy begun"
+      ]
+    },
+    {
+      "number": 22,
+      "slug": "cleveland-1",
+      "id": "22-cleveland-1",
+      "name": "Grover Cleveland",
+      "years": "1885–1889",
+      "demo": false,
+      "title": "Grover Cleveland (first term)",
+      "duration": 51.33,
+      "film": "22-cleveland-1/film.mp4",
+      "poster": "22-cleveland-1/poster.jpg",
+      "thumb": "22-cleveland-1/thumb.jpg",
+      "captions": "22-cleveland-1/captions.vtt",
+      "events": [
+        "White House wedding",
+        "Statue of Liberty dedicated",
+        "Interstate Commerce Act"
+      ]
+    },
+    {
+      "number": 23,
+      "slug": "b-harrison",
+      "id": "23-b-harrison",
+      "name": "Benjamin Harrison",
+      "years": "1889–1893",
+      "demo": false,
+      "title": "Benjamin Harrison",
+      "duration": 55.4,
+      "film": "23-b-harrison/film.mp4",
+      "poster": "23-b-harrison/poster.jpg",
+      "thumb": "23-b-harrison/thumb.jpg",
+      "captions": "23-b-harrison/captions.vtt",
+      "events": [
+        "Six new states",
+        "Sherman Antitrust Act",
+        "Electricity in the White House"
+      ]
+    },
+    {
+      "number": 24,
+      "slug": "cleveland-2",
+      "id": "24-cleveland-2",
+      "name": "Grover Cleveland",
+      "years": "1893–1897",
+      "demo": false,
+      "title": "Grover Cleveland (second term)",
+      "duration": 52.27,
+      "film": "24-cleveland-2/film.mp4",
+      "poster": "24-cleveland-2/poster.jpg",
+      "thumb": "24-cleveland-2/thumb.jpg",
+      "captions": "24-cleveland-2/captions.vtt",
+      "events": [
+        "Refuses to annex Hawaii",
+        "Panic of 1893",
+        "Pullman Strike"
+      ]
+    },
+    {
+      "number": 25,
+      "slug": "mckinley",
+      "id": "25-mckinley",
+      "name": "William McKinley",
+      "years": "1897–1901",
+      "demo": false,
+      "title": "William McKinley",
+      "duration": 53.67,
+      "film": "25-mckinley/film.mp4",
+      "poster": "25-mckinley/poster.jpg",
+      "thumb": "25-mckinley/thumb.jpg",
+      "captions": "25-mckinley/captions.vtt",
+      "events": [
+        "Spanish-American War",
+        "Annexation of Hawaii",
+        "Treaty of Paris"
+      ]
+    }
+  ]
+}

@@ -233,7 +233,7 @@ const HEROES = [
       ["White House Wedding", "The only president to get married in the White House (1886)."],
       ["Interstate Commerce Act", "Signed the 1887 law to regulate railroads, which created the first federal regulatory agency."],
     ],
-    passive: "He’s the only president to serve two terms that weren’t back-to-back, so he counts as both #22 and #24!" },
+    passive: "He’s the first president to serve two terms that weren’t back-to-back, so he counts as both #22 and #24!" },
 
   { n: 23, name: "Benjamin Harrison", short: "B. Harrison", nick: "Little Ben", faction: "Republican",
     start: "1889-03-04", end: "1893-03-04",
