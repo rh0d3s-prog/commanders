@@ -351,3 +351,16 @@ h1, h2, h3, .head { font-family: var(--head); text-transform: uppercase; letter-
 .filmtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; font-family: var(--head); color: var(--c); font-size: 14px; }
 .filmtop .close { position: static; font-size: 22px; color: var(--dim); width: 36px; height: 36px; }
 .filmbox video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--c); }
+
+/* ---------- fact flashcards ---------- */
+.progress-dots i { flex: 1 1 0; max-width: 22px; min-width: 4px; }
+.fc-kind { font-family: var(--head); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+.fc-fact { font-size: 16px; padding: 14px; }
+.fc-pool { font-size: 12px; color: var(--dim); }
+.fc-challenge { font-size: 17px; font-weight: 700; margin-top: 4px; }
+.fc-challenge b { color: var(--c); font-size: 22px; }
+.fc-ask { text-align: center; font-family: var(--head); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 15px; margin-bottom: 12px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 15%, #0b0d12); }
+.fc-ask b { color: var(--c); }
+.ab.hl { background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid var(--c); border-radius: 12px; padding: 10px 8px; margin: 4px 0; box-shadow: 0 0 16px color-mix(in srgb, var(--c) 35%, transparent); }
+.ab.hl + .ab { border-top: 0; }
+.hl-tag { margin-top: 4px; font-family: var(--head); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }

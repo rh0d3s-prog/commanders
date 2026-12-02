@@ -33,7 +33,7 @@ const markDone = (mode, id) => { S.done[mode + id] = true; save(); };
 
 /* ================= steps / modes ================= */
 const STEPS = [
-  { k: "flash", icon: "🃏", name: "Training", what: "Flashcards", desc: "Flip cards to learn each president’s dates and big moves." },
+  { k: "flash", icon: "🃏", name: "Training", what: "Fact flashcards", desc: "Read a fact, guess the president, flip to check. Then name everything each one did." },
   { k: "match", icon: "⚡", name: "Lane Clear", what: "Matching game", desc: "Match presidents to dates, abilities and numbers. Beat the clock." },
   { k: "quiz", icon: "🎯", name: "Skirmish", what: "10-question quiz", desc: "Correct answers in a row build a combo for bonus XP." },
   { k: "boss", icon: "💀", name: "Boss Battle", what: "3-phase boss fight", desc: "Break its shield, survive the barrage, finish it off. Win to unlock the next Act." },
@@ -136,10 +136,10 @@ function heroStats(h) {
     <div class="stat"><div class="k">⏳ Days in office</div><div class="v">${days(h).toLocaleString()}</div></div>
     <div class="stat wide"><div class="k">📅 In office</div><div class="v">${fmtDate(h.start)} – ${fmtDate(h.end)}</div></div></div>`;
 }
-function heroAbilities(h) {
+function heroAbilities(h, hi) {
   return `<div class="ab-head">⚔️ Abilities: what they did as president</div>` + h.abilities.map((a, i) => {
     const u = i === h.abilities.length - 1;
-    return `<div class="ab ${u ? "ult" : ""}"><div class="key">${u ? "ULT" : i + 1}</div><div><div class="t">${a[0]}</div><div class="d">${a[1]}</div></div></div>`;
+    return `<div class="ab ${u ? "ult" : ""} ${a === hi ? "hl" : ""}"><div class="key">${u ? "ULT" : i + 1}</div><div><div class="t">${a[0]}</div><div class="d">${a[1]}</div>${a === hi ? `<div class="hl-tag">👈 This card’s fact</div>` : ""}</div></div>`;
   }).join("") + `<div class="passive"><b>💡 Passive · Fun Fact</b>${h.passive}</div>`;
 }
 function masteryRow(h) {
@@ -208,10 +208,10 @@ const closeOverlays = () => $$(".overlay").forEach(o => o.remove());
 /* ================= help ================= */
 const MODE_HELP = {
   flash: { icon: "🃏", title: "Training · Flashcards", steps: [
-    ["👆", "<b>Tap the card</b> to flip it over."],
-    ["🔀", "<b>Learn</b> mode shows the name first. <b>Recall</b> mode shows clues, and you guess who it is."],
-    ["✅", "Tap <b>Got it</b> if you knew it. Tap <b>Not yet</b> and the card comes back later."],
-    ["🏁", "Finish all 5 cards to complete Training."]] },
+    ["📜", "Each card shows <b>something a president did</b>. Guess who it was."],
+    ["👆", "<b>Tap the card</b> to flip it. You’ll see who it was and everything they did, with that card’s fact highlighted."],
+    ["✅", "Be honest: tap <b>I knew it</b> or <b>I missed it</b>. Missed cards come back later."],
+    ["🏆", "After every fact is cleared, the <b>final round</b> shows each president’s name. Try to name <b>all</b> the things they did, then flip to check."]] },
   match: { icon: "⚡", title: "Lane Clear · Matching", steps: [
     ["👆", "Tap a <b>president</b> on the left, then tap the thing that matches on the right."],
     ["🌊", "4 waves: <b>dates</b>, <b>abilities</b>, <b>president numbers</b>, then <b>ULTs</b>."],
@@ -377,52 +377,94 @@ function renderAct(id) {
 /* ================= flashcards ================= */
 function startFlash(id) {
   const a = ACTS[id - 1];
-  let mode = "learn", deck, total, flipped, xp;
-  const reset = () => { deck = shuffle(a.heroes); total = deck.length; flipped = false; xp = 0; draw(); };
+  let deck, nFacts, total, flipped, xp, knewFirst, missed;
+  // Part 1: one card for EVERY fact (fact on front, president on back).
+  // Part 2: once all facts are cleared, a review card for each president (name on front, full profile on back).
+  const reset = () => {
+    const facts = shuffle(a.heroes.flatMap(n => H[n].abilities.map(ab => [n, ab])));
+    nFacts = facts.length;
+    deck = facts.concat(shuffle(a.heroes).map(n => [n, null]));
+    total = deck.length; flipped = false; xp = 0; knewFirst = 0; missed = new Map();
+    draw();
+  };
+  const cleared = () => total - deck.length;
 
-  function front(h) {
-    if (mode === "learn") return `<div class="face front">${hex(h, true)}<div class="big">${h.name}</div>
-      <div style="color:var(--c);font-style:italic">“${h.nick}”</div>
-      <div class="chip">President #${h.n}${h.tag ? " · " + h.tag : ""}</div>
-      <div class="hint">👆 Tap card to flip</div></div>`;
-    const clues = shuffle(h.abilities.slice(0, -1)).slice(0, 1).concat([ult(h)]);
-    return `<div class="face front"><div class="big" style="font-size:34px">❓ Who am I?</div>
-      <div class="chip gold">📅 In office ${years(h)}</div>
-      ${clues.map(c => `<div class="clue"><b>${c[0]}</b><br>${c[1]}</div>`).join("")}
-      <div class="hint">🤔 Guess, then tap to check</div></div>`;
-  }
-  function draw() {
-    if (!deck.length) return finish();
-    const h = H[deck[0]];
+  function drawHero(n) {
+    const h = H[n], i = a.heroes.length - deck.length + 1;
     app.innerHTML = `${topbar("🃏 Training", "act/" + id, { help: "flash" })}
-      <div class="toggle"><button data-m="learn" class="${mode === "learn" ? "on" : ""}">📖 Learn<small>name ➜ facts</small></button><button data-m="recall" class="${mode === "recall" ? "on" : ""}">🧠 Recall<small>clues ➜ name</small></button></div>
-      <div class="progress-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < total - deck.length ? "done" : ""}"></i>`).join("")}<span>${total - deck.length}/${total} learned</span></div>
+      <div class="progress-dots">${Array.from({ length: total }, (_, k) => `<i class="${k < cleared() ? "done" : ""}"></i>`).join("")}<span>${cleared()}/${total}</span></div>
       <div class="flip ${flipped ? "flipped" : ""}" style="--c:${col(h)}"><div class="flip-inner">
-        ${front(h)}
+        <div class="face front"><div class="fc-kind">📖 Hero review · ${i}/${a.heroes.length}</div>${hex(h, true)}<div class="big">${h.name}</div>
+          <div style="color:var(--c);font-style:italic">“${h.nick}”</div>
+          <div class="chip">President #${h.n}${h.tag ? " · " + h.tag : ""}</div>
+          <div class="fc-challenge">🧠 Can you name all <b>${h.abilities.length}</b> things they did?</div>
+          <div class="hint">Say them out loud, then tap to check</div></div>
         <div class="face rear">${heroHeader(h)}${heroStats(h)}${heroAbilities(h)}</div>
       </div></div>
       <div class="row2" style="${flipped ? "" : "visibility:hidden"}"><button class="btn bad" data-again>🔁 Not yet</button><button class="btn good" data-got>✅ Got it</button></div>`;
-    bindCommon();
+    bindCommon(); bindFlip();
+    $("[data-again]").onclick = e => { e.stopPropagation(); SFX.tap(); deck.push(deck.shift()); flipped = false; draw(); scrollTo(0, 0); };
+    $("[data-got]").onclick = e => { e.stopPropagation(); SFX.good(); deck.shift(); addM(n, 5, 40); xp += 3; floater("+3 XP"); flipped = false; draw(); scrollTo(0, 0); };
+  }
+  function bindFlip() {
     $(".flip").onclick = () => {
       const f = $(".flip"); if (f.classList.contains("turning")) return;
       flipped = !flipped; SFX.flip(); f.classList.add("turning");
       setTimeout(() => { f.classList.toggle("flipped", flipped); $(".row2").style.visibility = flipped ? "" : "hidden"; }, 160);
       setTimeout(() => f.classList.remove("turning"), 330);
     };
-    $$("[data-m]").forEach(b => b.onclick = () => { mode = b.dataset.m; SFX.tap(); reset(); });
-    $("[data-again]").onclick = e => { e.stopPropagation(); SFX.tap(); deck.push(deck.shift()); flipped = false; draw(); scrollTo(0, 0); };
+  }
+
+  function draw() {
+    if (!deck.length) return finish();
+    const [n, fact] = deck[0], h = H[n];
+    if (!fact) return drawHero(n);
+    const isUlt = fact === ult(h), again = missed.has(fact[0]);
+    app.innerHTML = `${topbar("🃏 Training", "act/" + id, { help: "flash" })}
+      <div class="progress-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < cleared() ? "done" : ""}"></i>`).join("")}<span>${cleared()}/${total} cards</span></div>
+      <div class="flip ${flipped ? "flipped" : ""}" style="--c:${col(h)}"><div class="flip-inner">
+        <div class="face front">
+          <div class="fc-kind">${again ? "🔁 Try this one again" : isUlt ? "💥 Biggest impact" : "⚔️ Fact card"}</div>
+          <div class="big" style="font-size:26px">Who did this?</div>
+          <div class="clue fc-fact"><b>${fact[0]}</b><br>${fact[1]}</div>
+          <div class="fc-pool">It’s one of: ${a.heroes.map(x => H[x].short).join(" · ")}</div>
+          <div class="hint">🤔 Say your guess, then tap to flip</div>
+        </div>
+        <div class="face rear">
+          <div class="fc-ask">It was <b>${h.short}</b>! Did you guess right?</div>
+          ${heroHeader(h)}${heroStats(h)}${heroAbilities(h, fact)}
+        </div>
+      </div></div>
+      <div class="row2" style="${flipped ? "" : "visibility:hidden"}"><button class="btn bad" data-again>❌ I missed it</button><button class="btn good" data-got>✅ I knew it</button></div>`;
+    bindCommon(); bindFlip();
+    $("[data-again]").onclick = e => {
+      e.stopPropagation(); SFX.bad();
+      const card = deck.shift(); missed.set(card[1][0], card);
+      addM(n, -5); flipped = false;
+      const heroAt = deck.findIndex(c => !c[1]); // missed facts come back before the hero review
+      deck.splice(heroAt < 0 ? deck.length : heroAt, 0, card);
+      toast("🔁 That card will come back later"); draw(); scrollTo(0, 0);
+    };
     $("[data-got]").onclick = e => {
       e.stopPropagation(); SFX.good();
-      const n = deck.shift(); addM(n, 10, 40); xp += 4; floater("+4 XP"); flipped = false; draw(); scrollTo(0, 0);
+      const card = deck.shift();
+      if (!missed.has(card[1][0])) { knewFirst++; xp += 5; floater("+5 XP"); } else floater("Got it now!");
+      addM(n, 8, 40); flipped = false;
+      if (deck.length && !deck[0][1]) toast("🏆 All facts cleared! Final round: name everything each hero did", 3200);
+      draw(); scrollTo(0, 0);
     };
   }
   function finish() {
-    const key = id + mode, first = !S.flashSeen[key];
-    S.flashSeen[key] = true; markDone("flash", id);
+    const first = !S.flashSeen[id];
+    S.flashSeen[id] = true; markDone("flash", id);
+    const pct = knewFirst / nFacts;
+    const grade = pct === 1 ? "S" : pct >= 0.8 ? "A" : pct >= 0.6 ? "B" : pct >= 0.4 ? "C" : "D";
     const gained = xp + (first ? 25 : 10);
     const up = addXP(gained);
-    results({ title: "Training Complete", grade: "✓", lines: [mode === "learn" ? "You studied all 5 presidents." : "You recalled all 5 presidents!", mode === "learn" ? "Tip: try 🧠 Recall mode to test yourself." : ""],
-      xp: gained, rankUp: up, again: () => { mode = mode === "learn" ? "recall" : "learn"; reset(); }, againLabel: mode === "learn" ? "🧠 Try Recall mode" : "🔁 Train again", back: "act/" + id, id, mode: "flash" });
+    const review = [...missed.values()].map(([n, f]) => ({ q: `${f[0]}`, explain: `<div class="h">${label(H[n])} · #${n} · ${years(H[n])}</div>${f[1]}` }));
+    results({ title: "Training Complete", grade,
+      lines: [`🧠 Knew ${knewFirst} of ${nFacts} facts on the first try`, missed.size ? `🔁 ${missed.size} to review below` : "💯 Perfect, you knew every fact!"],
+      xp: gained, rankUp: up, misses: review, again: () => reset(), againLabel: "🔁 Train again", back: "act/" + id, id, mode: "flash" });
   }
   reset();
   firstHelp("flash");
